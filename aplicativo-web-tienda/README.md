@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Tienda
 
-## Getting Started
+Login administrativo y dashboard visual en Next.js, React, JavaScript y Tailwind CSS.
 
-First, run the development server:
+## Configuración local
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Edita `.env.local`. En el proyecto existente, la URL de Tienda Desarrollo y el secreto de sesión se prepararon localmente. Completa `SUPABASE_SECRET_KEY` con una clave secreta `sb_secret_…` del proyecto.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+En una copia nueva, duplica `.env.example` como `.env.local` y completa las variables. Git excluye `.env.local`.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| Variable | Uso |
+| --- | --- |
+| `SUPABASE_URL` | URL del proyecto que almacena `Administrador`. |
+| `SUPABASE_SECRET_KEY` | Clave que el servidor de Next usa para consultar la base. |
+| `AUTH_SECRET` | Secreto de Auth.js para proteger la sesión. Puedes generarlo localmente con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Ejecuta `npm ci` y `npm run dev`. Reinicia el servidor después de editar las variables.
 
-## Learn More
+## Flujo de acceso
 
-To learn more about Next.js, take a look at the following resources:
+1. `VistaAcceso` envía el formulario al controlador de Next. El controlador valida la entrada y llama al proveedor `Credentials` de Auth.js.
+2. El proveedor llama a `Administrador.iniciarSesion(usuario, contrasena)`, que devuelve un booleano según el UML. En Supabase, la función de Postgres comprueba el hash y actualiza los intentos en una sola transacción.
+3. Auth.js crea y lee la sesión. La ruta `/dashboard` comprueba también que la cuenta de la tabla `Administrador` sigue activa.
+4. `Administrador.cerrarSesion()` delega el cierre a Auth.js, y el controlador redirige al formulario.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+La tabla `Administrador` conserva los diez campos del MER. Tienda Desarrollo ya tiene aplicado el SQL de `supabase/administrador.sql`. Si usas una base nueva, ejecuta ese archivo una vez.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Primera cuenta
 
-## Deploy on Vercel
+Provisiona un administrador autorizado en la tabla `Administrador`. Guarda un hash bcrypt de costo 12 en `contrasenaCifrada` y usa una contraseña de hasta 72 bytes. El formulario solicita el valor de `nombreUsuario` y la contraseña original.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

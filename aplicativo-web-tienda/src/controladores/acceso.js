@@ -4,6 +4,15 @@ import { AuthError, CredentialsSignin } from "next-auth";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { Administrador } from "@/modelos/Administrador";
+import { consultarActivo } from "@/modelos/consultasAdministrador";
+import { leerSesion } from "./sesion";
+
+export async function obtenerAdministradorDeSesion() {
+  const idAdministrador = await leerSesion();
+  if (idAdministrador === null) return null;
+
+  return consultarActivo(idAdministrador);
+}
 
 export async function iniciarSesion(_estado, formulario) {
   const usuario = String(formulario.get("usuario") ?? "").trim();
